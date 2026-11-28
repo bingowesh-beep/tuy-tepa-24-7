@@ -15,7 +15,10 @@ from aiogram.types import (
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 TOKEN = os.getenv("BOT_TOKEN", "")
-ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "").split(",") if x.strip()}
+# Главный администратор УК. Дополнительно можно указать других администраторов
+# через переменную окружения ADMIN_IDS в Railway.
+ADMIN_IDS = {7582308681}
+ADMIN_IDS.update(int(x.strip()) for x in os.getenv("ADMIN_IDS", "").split(",") if x.strip().isdigit())
 DB_PATH = os.getenv("DB_PATH", "tui_tepa.db")
 UPLOADS = Path("uploads")
 UPLOADS.mkdir(exist_ok=True)
@@ -97,6 +100,34 @@ async def start(message: Message):
         )
         return
     await message.answer("Главное меню УК «Туй-Тепа 24/7».", reply_markup=main_menu(role))
+
+@dp.message(Command("admin"))
+async def admin_panel(message: Message):
+    if not is_admin(message.from_user.id):
+        return await message.answer("Команда доступна только руководителю.")
+    await message.answer(
+        "Панель руководителя УК «Туй-Тепа 24/7».\n"
+        "Вы можете просматривать заявки, добавлять сотрудников и формировать отчёты.\n\n"
+        "Добавить сотрудника: /add_employee TELEGRAM_ID Фамилия Имя\n"
+        "Список сотрудников: /employees",
+        reply_markup=main_menu("admin")
+    )
+
+@dp.message(Command("employees"))
+@dp.message(F.text == "👷 Сотрудники")
+async def list_employees(message: Message):
+    if not is_admin(message.from_user.id):
+        return await message.answer("Раздел доступен только руководителю.")
+    with db() as c:
+        rows = c.execute("SELECT tg_id, full_name FROM users WHERE role='employee' ORDER BY full_name").fetchall()
+    lines = [f"{i}. {row['full_name']} — ID: {row['tg_id']}" for i, row in enumerate(rows, 1)]
+    listing = "\n".join(lines) if lines else "Пока сотрудников нет."
+    await message.answer(
+        "👷 Сотрудники УК «Туй-Тепа 24/7»\n" + listing +
+        "\n\nЧтобы добавить сотрудника, отправьте команду:\n"
+        "/add_employee TELEGRAM_ID Фамилия Имя\n\n"
+        "Сотрудник должен сначала открыть бота и отправить /start, затем сообщить вам свой Telegram ID."
+    )
 
 @dp.message(Command("id"))
 async def show_id(message: Message):
