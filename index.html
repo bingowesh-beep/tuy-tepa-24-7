@@ -2,97 +2,42 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>УК Туй-Тепа 24/7</title>
+<meta name="theme-color" content="#14243a"><title>УК Туй-Тепа 24/7</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--blue:#1769aa;--blue2:#eaf3fb;--bg:#f3f6fa;--card:#fff;--text:#182433;--muted:#718096;--line:#e4eaf0;--green:#168653;--orange:#b7791f;--red:#c0392b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
-header{background:linear-gradient(120deg,#124c80,#2183c7);color:#fff;padding:20px 16px 18px;border-radius:0 0 20px 20px}
-.brand{font-size:19px;font-weight:800;letter-spacing:.3px}.sub{font-size:12px;opacity:.85;margin-top:5px}
-main{max-width:960px;margin:auto;padding:14px 14px 90px}.who{font-size:13px;margin-top:15px;opacity:.95}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
-.stat,.panel,.ticket{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.stat small{color:var(--muted)}.num{font-size:25px;font-weight:800;margin-top:5px}
-.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
-button,.action{border:0;border-radius:12px;padding:13px 12px;font-size:14px;font-weight:700;cursor:pointer}
-.primary{background:var(--blue);color:#fff}.soft{background:var(--blue2);color:var(--blue)}.plain{background:#f0f3f6;color:var(--text)}
-h2{font-size:17px;margin:18px 0 10px}.ticket{margin:9px 0}.tickettop{display:flex;justify-content:space-between;gap:10px;font-weight:700}
-.meta{font-size:13px;color:var(--muted);margin-top:7px;line-height:1.45}
-.status{font-size:11px;padding:5px 8px;border-radius:20px;background:#edf1f5;white-space:nowrap}
-.s-new{color:#a05b00;background:#fff3d8}.s-work{color:#155b9b;background:#e5f1ff}.s-done{color:#16734b;background:#e1f5e9}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:4}
-nav button{background:transparent;color:var(--muted);font-size:11px;flex:1;padding:8px 3px}nav button.active{color:var(--blue);background:var(--blue2)}
-.page{display:none}.page.active{display:block}
-label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #d8e0e8;border-radius:10px;font-size:15px;background:#fff;color:var(--text)}
-textarea{min-height:85px;resize:vertical}.row{display:flex;gap:8px}.row>*{flex:1}
-.hidden{display:none!important}.muted{color:var(--muted);font-size:12px}.pill{display:inline-block;background:#eef4fa;color:#315d83;border-radius:20px;padding:5px 9px;font-size:12px;margin:3px}
-.empty{text-align:center;color:var(--muted);padding:25px 10px}.notice{background:#fff8e7;border:1px solid #f3dfad;padding:11px;border-radius:10px;font-size:12px;color:#795719;margin:10px 0}
-@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.actions{grid-template-columns:repeat(4,1fr)}main{padding-top:22px}.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}}
-</style>
-</head>
+:root{font-family:Arial,sans-serif;color:#172334;background:#f3f5f8}*{box-sizing:border-box}body{margin:0}.top{background:#14243a;color:#fff;padding:20px 16px 16px}.top h1{font-size:21px;margin:0 0 5px}.top p{margin:0;color:#c9d4e2;font-size:13px}.wrap{max-width:900px;margin:auto;padding:14px}.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:14px}.tabs button{white-space:nowrap;border:0;border-radius:10px;padding:11px 13px;background:#e1e7ef;color:#203047;font-weight:600}.tabs button.active{background:#244f80;color:white}.panel,.ticket{background:white;border-radius:14px;padding:15px;margin-bottom:12px;box-shadow:0 2px 10px #162b4410}.hidden{display:none!important}h2{font-size:18px;margin:4px 0 13px}label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #ccd5df;border-radius:9px;font-size:15px;background:white}textarea{min-height:85px;resize:vertical}.primary{background:#24568c;color:#fff;border:0;border-radius:10px;padding:12px 15px;font-weight:700;width:100%;margin-top:12px}.secondary{background:#e8eef5;color:#173451;border:0;border-radius:9px;padding:9px 11px;margin:5px 5px 0 0}.muted{color:#68788b;font-size:13px}.status{display:inline-block;padding:5px 8px;border-radius:20px;background:#edf1f6;font-size:12px;margin:7px 0}.ticket h3{margin:0 0 7px;font-size:16px}.ticket p{margin:5px 0;line-height:1.4}.error{color:#b42318;background:#fff0ef;padding:12px;border-radius:9px}.ok{color:#176b3a}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#edf3f9;border-radius:10px;padding:13px}.stat b{display:block;font-size:23px}.stat span{font-size:12px;color:#5d6d80}@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style></head>
 <body>
-<header><div class="brand">УК ТУЙ-ТЕПА 24/7</div><div class="sub">Электронная система заявок и контроля работ</div><div class="who" id="who">Загрузка профиля…</div></header>
-<main>
-<section id="home" class="page active">
- <div class="stats">
-  <div class="stat"><small>Новые заявки</small><div class="num" id="nNew">0</div></div>
-  <div class="stat"><small>В работе</small><div class="num" id="nWork">0</div></div>
-  <div class="stat"><small>Выполнено</small><div class="num" id="nDone">0</div></div>
-  <div class="stat"><small>Всего заявок</small><div class="num" id="nAll">0</div></div>
- </div>
- <div class="actions">
-  <button class="primary" onclick="showPage('create')">＋ Создать заявку</button>
-  <button class="soft" onclick="showPage('tickets')">▤ Все заявки</button>
-  <button class="soft manager-only" onclick="showPage('staff')">♙ Сотрудники</button>
-  <button class="soft manager-only" onclick="showPage('reports')">▥ Отчёты</button>
- </div>
- <div class="layout"><div><h2>Последние заявки</h2><div id="recent"></div></div>
- <div><h2>Как это работает</h2><div class="panel"><div>1. Диспетчер регистрирует обращение.</div><p>2. Руководитель назначает мастера.</p><p>3. Мастер отмечает начало работ, прикладывает фото и геолокацию.</p><p>4. После выполнения отправляет фото и подтверждение.</p></div><div class="notice">Данные загружаются из общей базы УК. Доступ определяется вашим Telegram-аккаунтом.</div></div></div>
-</section>
-<section id="create" class="page">
- <h2>Новая заявка</h2><div class="panel">
- <label>Адрес дома *</label><input id="address" placeholder="Например: массив Туй-Тепа, дом 15">
- <div class="row"><div><label>Подъезд</label><input id="entrance" placeholder="№"></div><div><label>Квартира</label><input id="flat" placeholder="№ / общее"></div></div>
- <label>Категория работ *</label><select id="category"><option>Электрика</option><option>Сантехника</option><option>Лифт</option><option>Уборка</option><option>Отопление</option><option>Другое</option></select>
- <label>Описание проблемы *</label><textarea id="description" placeholder="Что случилось и что нужно сделать?"></textarea>
- <label>Телефон заявителя</label><input id="phone" type="tel" placeholder="+998…">
- <label>Фото проблемы (если есть)</label><input id="before" type="file" accept="image/*" capture="environment">
- <button class="primary" style="width:100%;margin-top:15px" onclick="createTicket()">Зарегистрировать заявку</button>
- </div>
-</section>
-<section id="tickets" class="page"><h2>Заявки</h2><div class="row"><select id="filter" onchange="renderTickets()"><option value="all">Все статусы</option><option value="Новая">Новые</option><option value="В работе">В работе</option><option value="Выполнена">Выполнены</option></select><select id="catFilter" onchange="renderTickets()"><option value="all">Все категории</option><option>Электрика</option><option>Сантехника</option><option>Лифт</option><option>Уборка</option><option>Отопление</option><option>Другое</option></select></div><div id="ticketList"></div></section>
-<section id="staff" class="page"><h2>Сотрудники</h2><div class="panel"><label>ФИО сотрудника</label><input id="staffName" placeholder="Фамилия Имя"><label>Специальность</label><select id="staffJob"><option>Электрик</option><option>Сантехник</option><option>Слесарь</option><option>Уборщик</option><option>Другое</option></select><label>Telegram ID сотрудника</label><input id="staffId" placeholder="Например, 123456789"><button class="primary" style="width:100%;margin-top:12px" onclick="addStaff()">Добавить сотрудника</button></div><div id="staffList"></div></section>
-<section id="reports" class="page"><h2>Отчёт руководителю</h2><div class="panel" id="reportBox"></div><button class="soft" style="width:100%;margin-top:10px" onclick="exportCsv()">Скачать таблицу заявок (CSV)</button></section>
-<section id="profile" class="page"><h2>Профиль и доступ</h2><div class="panel"><p id="profileInfo"></p><div class="notice">Ваша роль назначается руководителем в Telegram. Изменить её самостоятельно нельзя.</div></div></section>
-</main>
-<nav>
-<button class="active" data-page="home" onclick="showPage('home')">⌂<br>Главная</button>
-<button data-page="tickets" onclick="showPage('tickets')">▤<br>Заявки</button>
-<button data-page="create" onclick="showPage('create')">＋<br>Создать</button>
-<button data-page="reports" class="manager-only" onclick="showPage('reports')">▥<br>Отчёты</button>
-<button data-page="profile" onclick="showPage('profile')">☻<br>Профиль</button>
-</nav>
+<header class="top"><h1>УК «Туй-Тепа 24/7»</h1><p>Электронная система заявок и контроля работ</p></header>
+<main class="wrap">
+<div id="notice" class="panel">Подключение к системе…</div>
+<div id="app" class="hidden">
+<p id="welcome" class="muted"></p>
+<nav class="tabs"><button data-tab="home" class="active">Главная</button><button data-tab="tickets">Заявки</button><button data-tab="create">Создать</button><button data-tab="employees" class="admin-only hidden">Сотрудники</button><button data-tab="reports" class="admin-only hidden">Отчёты</button></nav>
+<section id="home" class="view"><div class="panel"><h2>Главная</h2><p>Добро пожаловать в рабочую систему УК «Туй-Тепа 24/7».</p><p class="muted">Заявки, назначение мастеров и контроль выполнения доступны в одном месте.</p></div><div id="quickstats" class="stats"></div></section>
+<section id="tickets" class="view hidden"><div class="panel"><h2>Заявки</h2><button class="secondary" onclick="loadTickets()">Обновить список</button></div><div id="ticketlist"></div></section>
+<section id="create" class="view hidden"><form id="createform" class="panel"><h2>Новая заявка</h2><label>Адрес дома</label><input name="address" required placeholder="Например: ул. ... дом ..."><label>Квартира / подъезд</label><input name="apartment" placeholder="Квартира, подъезд или Общее"><label>Категория</label><select name="category"><option>Электрика</option><option>Сантехника</option><option>Лифт</option><option>Уборка</option><option>Отопление</option><option>Другое</option></select><label>Описание проблемы</label><textarea name="description" required placeholder="Что случилось и какая помощь нужна"></textarea><button class="primary">Отправить заявку</button></form></section>
+<section id="employees" class="view hidden"><div class="panel"><h2>Сотрудники</h2><form id="employeeform"><label>Telegram ID сотрудника</label><input name="telegram_id" inputmode="numeric" required placeholder="Например: 123456789"><label>ФИО сотрудника</label><input name="full_name" required placeholder="Фамилия Имя Отчество"><button class="primary">Добавить сотрудника</button></form></div><div class="panel"><h2>Список сотрудников</h2><div id="employeelist"></div></div></section>
+<section id="reports" class="view hidden"><div class="panel"><h2>Отчёты</h2><div id="reportdata" class="stats"></div><button class="secondary" onclick="loadReport()">Обновить отчёт</button></div></section>
+</div></main>
 <script>
-const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#124c80')}catch(e){}}
-const initData=tg?.initData||''; let role='employee', tickets=[], staff=[];
-const headers={'Content-Type':'application/json','X-Telegram-Init-Data':initData};
-const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function api(path,opts={}){let r=await fetch(path,{...opts,headers:{...headers,...opts.headers}});let d=await r.json().catch(()=>({detail:'Ошибка сервера'}));if(!r.ok)throw new Error(d.detail||'Ошибка запроса');return d}
-function showError(e){alert(e.message||'Ошибка');}
-async function init(){if(!initData){document.getElementById('who').textContent='Откройте приложение через Telegram';document.querySelector('main').innerHTML='<div class="notice">Эта система открывается только через кнопку в Telegram-боте УК.</div>';return}try{let me=await api('/api/me');role=me.role;document.getElementById('who').textContent='Пользователь: '+(me.name||me.id)+' · '+(role==='admin'?'Руководитель':'Сотрудник');document.querySelectorAll('.manager-only').forEach(x=>x.classList.toggle('hidden',role!=='admin'));await reload();}catch(e){document.getElementById('who').textContent='Нет доступа';document.querySelector('main').innerHTML='<div class="notice">'+esc(e.message)+'</div>';}}
-async function reload(){tickets=await api('/api/tickets');if(role==='admin')staff=await api('/api/staff');renderHome();renderTickets();if(role==='admin')renderStaff();}
-function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='tickets')renderTickets();if(id==='reports')renderReports();if(id==='staff'&&role==='admin')renderStaff();}
-function statusClass(s){return s==='Выполнена'?'s-done':s==='В работе'?'s-work':'s-new'}
-function ticketCard(t){let assigned=staff.find(s=>s.id===t.assignee);return `<div class="ticket"><div class="tickettop"><span>Заявка №${t.id}</span><span class="status ${statusClass(t.status)}">${esc(t.status)}</span></div><div style="font-weight:700;margin-top:8px">${esc(t.address)}${t.entrance?' · подъезд '+esc(t.entrance):''}${t.flat?' · кв. '+esc(t.flat):''}</div><div class="meta">${esc(t.category)} · ${esc(t.description)}<br>Создана: ${esc(t.date)}<br>Исполнитель: ${assigned?esc(assigned.name):(t.assignee||'Не назначен')}</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">${role==='admin'?`<button class="soft" onclick="assignTicket(${t.id})">Назначить</button>`:''}${t.status!=='Выполнена'?`<button class="primary" onclick="progressTicket(${t.id},'${t.status}')">${t.status==='Новая'||t.status==='Назначена'?'Начать работу':'Завершить'}</button>`:''}</div></div>`}
-function renderHome(){document.getElementById('nNew').textContent=tickets.filter(t=>t.status==='Новая').length;document.getElementById('nWork').textContent=tickets.filter(t=>t.status==='В работе'||t.status==='Назначена').length;document.getElementById('nDone').textContent=tickets.filter(t=>t.status==='Выполнена').length;document.getElementById('nAll').textContent=tickets.length;document.getElementById('recent').innerHTML=tickets.slice(0,4).map(ticketCard).join('')||'<div class="empty">Заявок пока нет</div>'}
-function renderTickets(){let f=document.getElementById('filter').value,c=document.getElementById('catFilter').value;document.getElementById('ticketList').innerHTML=tickets.filter(t=>(f==='all'||t.status===f)&&(c==='all'||t.category===c)).map(ticketCard).join('')||'<div class="empty">Заявки не найдены</div>'}
-async function createTicket(){let data={address:document.getElementById('address').value.trim(),entrance:document.getElementById('entrance').value,flat:document.getElementById('flat').value,category:document.getElementById('category').value,description:document.getElementById('description').value.trim(),phone:document.getElementById('phone').value};try{let r=await api('/api/tickets',{method:'POST',body:JSON.stringify(data)});['address','entrance','flat','description','phone','before'].forEach(id=>document.getElementById(id).value='');alert('Заявка №'+r.id+' зарегистрирована.');await reload();showPage('tickets')}catch(e){showError(e)}}
-async function addStaff(){let name=document.getElementById('staffName').value.trim(),id=Number(document.getElementById('staffId').value);if(!name||!id){alert('Введите ФИО и Telegram ID');return}try{await api('/api/staff',{method:'POST',body:JSON.stringify({full_name:name,telegram_id:id})});document.getElementById('staffName').value='';document.getElementById('staffId').value='';await reload();}catch(e){showError(e)}}
-function renderStaff(){document.getElementById('staffList').innerHTML=staff.map(s=>`<div class="ticket"><b>${esc(s.name)}</b><div class="meta">Telegram ID: ${esc(s.id)}</div></div>`).join('')||'<div class="empty">Сотрудники ещё не добавлены</div>'}
-async function assignTicket(id){if(!staff.length){alert('Сначала добавьте сотрудника.');showPage('staff');return}let choices=staff.map((s,i)=>`${i+1}. ${s.name} — ${s.id}`).join('\n');let n=prompt('Кому назначить заявку?\n'+choices+'\nВведите номер сотрудника:');let s=staff[Number(n)-1];if(!s)return;try{await api(`/api/tickets/${id}/assign`,{method:'POST',body:JSON.stringify({telegram_id:s.id})});await reload()}catch(e){showError(e)}}
-async function progressTicket(id,current){try{let status,signature_name='';if(current==='Новая'||current==='Назначена')status='В работе';else{status='Выполнена';signature_name=prompt('Введите ФИО для подтверждения выполнения:')||'';if(signature_name.length<5)return alert('Введите полное ФИО')}await api(`/api/tickets/${id}/status`,{method:'PATCH',body:JSON.stringify({status,signature_name})});await reload()}catch(e){showError(e)}}
-async function renderReports(){try{let r=await api('/api/report');document.getElementById('reportBox').innerHTML=`Всего заявок: <b>${r.total}</b><hr>Новые: <b>${r.new}</b><br><br>В работе: <b>${r.active}</b><br><br>Выполнено: <b>${r.done}</b><br><br>Доля выполнения: <b>${r.total?Math.round(r.done/r.total*100):0}%</b>`}catch(e){showError(e)}}
-function exportCsv(){let rows=[['Номер','Адрес','Подъезд','Квартира','Категория','Описание','Статус','Дата'],...tickets.map(t=>[t.id,t.address,t.entrance,t.flat,t.category,t.description,t.status,t.date])];let csv='\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x||'').replaceAll('"','""')+'"').join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='заявки_туй_тепа.csv';a.click()}
+const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
+const initData=tg?.initData||''; let me=null; let employees=[];
+const notice=document.getElementById('notice');
+async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','X-Telegram-Init-Data':initData,...(opts.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.error||d.message||await r.text()||'Ошибка запроса');return d}
+function showError(e){notice.className='panel error';notice.textContent=e.message||String(e);notice.classList.remove('hidden')}
+function statusName(s){return ({new:'Новая',assigned:'Назначена',in_progress:'В работе',completed:'Выполнена'})[s]||s}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tab(name){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));document.getElementById(name).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='tickets')loadTickets();if(name==='employees')loadEmployees();if(name==='reports')loadReport()}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+async function init(){if(!initData){notice.className='panel';notice.innerHTML='Откройте эту страницу через Telegram: зайдите в бота УК и нажмите кнопку «Открыть УК 24/7».';return}try{me=await api('/api/me');document.getElementById('app').classList.remove('hidden');notice.classList.add('hidden');document.getElementById('welcome').textContent=`Пользователь: ${me.name} · ${me.role==='admin'?'Руководитель':'Сотрудник'}`;if(me.role==='admin')document.querySelectorAll('.admin-only').forEach(x=>x.classList.remove('hidden'));await loadTickets();if(me.role==='admin')await loadReport()}catch(e){showError(e)}}
+async function loadTickets(){try{if(me.role==='admin')await loadEmployees();const d=await api('/api/tickets');const root=document.getElementById('ticketlist');if(!d.tickets.length){root.innerHTML='<div class="panel muted">Заявок пока нет.</div>';return}root.innerHTML=d.tickets.map(t=>`<article class="ticket"><h3>Заявка №${t.id} <span class="status">${statusName(t.status)}</span></h3><p><b>Адрес:</b> ${esc(t.address)} · ${esc(t.apartment)}</p><p><b>Категория:</b> ${esc(t.category)}</p><p>${esc(t.description)}</p><p class="muted">Создана: ${esc(t.created_at||'')} ${t.employee_name?'· Исполнитель: '+esc(t.employee_name):''}</p>${me.role==='admin'?`<div><select id="emp-${t.id}"><option value="">Выбрать мастера</option>${employees.map(e=>`<option value="${e.tg_id}">${esc(e.full_name)}</option>`).join('')}</select><button class="secondary" onclick="assign(${t.id})">Назначить</button></div>`:''}${(me.role==='admin'||t.assigned_to==me.id)&&t.status!=='completed'?`<div>${t.status!=='in_progress'?`<button class="secondary" onclick="setStatus(${t.id},'in_progress')">Начать работу</button>`:''}<button class="secondary" onclick="completeTicket(${t.id})">Завершить</button></div>`:''}</article>`).join('')}catch(e){showError(e)}}
+async function assign(id){const employee_id=document.getElementById('emp-'+id).value;if(!employee_id){alert('Выберите сотрудника');return}try{await api(`/api/tickets/${id}/assign`,{method:'POST',body:JSON.stringify({employee_id})});await loadTickets()}catch(e){alert(e.message)}}
+async function setStatus(id,status){try{await api(`/api/tickets/${id}/status`,{method:'POST',body:JSON.stringify({status})});await loadTickets()}catch(e){alert(e.message)}}
+async function completeTicket(id){const signature_name=prompt('Введите ФИО для подтверждения выполнения:');if(!signature_name)return;let latitude=null,longitude=null;if(navigator.geolocation){try{const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{timeout:8000}));latitude=pos.coords.latitude;longitude=pos.coords.longitude}catch{}}try{await api(`/api/tickets/${id}/status`,{method:'POST',body:JSON.stringify({status:'completed',signature_name,latitude,longitude})});await loadTickets();alert('Заявка отмечена выполненной')}catch(e){alert(e.message)}}
+document.getElementById('createform').addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));try{const r=await api('/api/tickets',{method:'POST',body:JSON.stringify(d)});e.target.reset();alert('Заявка №'+r.ticket_id+' создана');tab('tickets')}catch(err){alert(err.message)}});
+async function loadEmployees(){try{const d=await api('/api/employees');employees=d.employees;document.getElementById('employeelist').innerHTML=employees.length?employees.map(e=>`<p>${esc(e.full_name)} <span class="muted">· ID ${e.tg_id}</span></p>`).join(''):'<p class="muted">Сотрудников пока нет.</p>'}catch(e){showError(e)}}
+document.getElementById('employeeform').addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));try{await api('/api/employees',{method:'POST',body:JSON.stringify(d)});e.target.reset();await loadEmployees();alert('Сотрудник добавлен')}catch(err){alert(err.message)}});
+async function loadReport(){try{const d=await api('/api/report');document.getElementById('reportdata').innerHTML=[['Всего',d.total],['Новые',d.new],['В работе',d.active],['Выполнено',d.done]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');document.getElementById('quickstats').innerHTML=document.getElementById('reportdata').innerHTML}catch(e){showError(e)}}
 init();
-</script>
-</body></html>
+</script></body></html>
