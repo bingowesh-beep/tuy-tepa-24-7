@@ -1,6 +1,10 @@
 import asyncio
 import os
 import sqlite3
+import hmac
+import hashlib
+import json
+from urllib.parse import parse_qsl
 from datetime import datetime
 from pathlib import Path
 
@@ -9,10 +13,15 @@ from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import (
-    Message, CallbackQuery, ReplyKeyboardMarkup, KeyboardButton,
+    Message, CallbackQuery, ReplyKeyboardMarkup, KeyboardButton, WebAppInfo,
     InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeyboardRemove
 )
 from aiogram.utils.keyboard import InlineKeyboardBuilder
+from fastapi import FastAPI, Header, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+import uvicorn
 
 TOKEN = os.getenv("BOT_TOKEN", "")
 # Главный администратор УК. Дополнительно можно указать других администраторов
@@ -20,6 +29,7 @@ TOKEN = os.getenv("BOT_TOKEN", "")
 ADMIN_IDS = {7582308681}
 ADMIN_IDS.update(int(x.strip()) for x in os.getenv("ADMIN_IDS", "").split(",") if x.strip().isdigit())
 DB_PATH = os.getenv("DB_PATH", "tui_tepa.db")
+WEBAPP_URL = os.getenv("WEBAPP_URL", "").strip().rstrip("/")
 UPLOADS = Path("uploads")
 UPLOADS.mkdir(exist_ok=True)
 
@@ -48,6 +58,10 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id INTEGER,
             actor_id INTEGER, event TEXT, created_at TEXT
         )""")
+        # Дополнительные поля для Mini App; безопасно добавляются и к существующей базе.
+        cols = {r[1] for r in c.execute("PRAGMA table_info(tickets)").fetchall()}
+        if "entrance" not in cols: c.execute("ALTER TABLE tickets ADD COLUMN entrance TEXT")
+        if "phone" not in cols: c.execute("ALTER TABLE tickets ADD COLUMN phone TEXT")
 
 def is_admin(user_id: int) -> bool:
     return user_id in ADMIN_IDS
@@ -66,6 +80,8 @@ def log_event(ticket_id, actor_id, event):
 
 def main_menu(role):
     rows = [[KeyboardButton(text="➕ Новая заявка")]]
+    if WEBAPP_URL:
+        rows.append([KeyboardButton(text="📱 Открыть систему заявок", web_app=WebAppInfo(url=WEBAPP_URL))])
     if role == "admin":
         rows += [[KeyboardButton(text="📋 Все заявки"), KeyboardButton(text="👷 Сотрудники")],
                  [KeyboardButton(text="📊 Отчёт")]]
@@ -326,11 +342,144 @@ async def report(message: Message):
     await message.answer(f"📊 Отчёт УК «Туй-Тепа 24/7»\nВсего: {total}\nНовые: {new}\n"
                          f"В работе: {active}\nВыполнено: {done}")
 
+# ---------------- Telegram Mini App API ----------------
+app = FastAPI(title="УК Туй-Тепа 24/7")
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+@app.get("/")
+def miniapp_home():
+    return FileResponse("static/index.html")
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "service": "УК Туй-Тепа 24/7"}
+
+def verify_init_data(init_data: str):
+    if not TOKEN or not init_data:
+        raise HTTPException(401, "Откройте приложение через Telegram-бота.")
+    vals = dict(parse_qsl(init_data, keep_blank_values=True))
+    received_hash = vals.pop("hash", None)
+    if not received_hash:
+        raise HTTPException(401, "Не удалось проверить Telegram.")
+    check = "\n".join(f"{k}={v}" for k, v in sorted(vals.items()))
+    secret = hmac.new(b"WebAppData", TOKEN.encode(), hashlib.sha256).digest()
+    expected = hmac.new(secret, check.encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, received_hash):
+        raise HTTPException(401, "Проверка Telegram не пройдена. Закройте и снова откройте приложение.")
+    try:
+        user = json.loads(vals.get("user", "{}"))
+        uid = int(user["id"])
+    except Exception:
+        raise HTTPException(401, "Не удалось определить Telegram ID.")
+    role = user_role(uid)
+    if role == "unregistered":
+        raise HTTPException(403, "Вы не зарегистрированы. Попросите руководителя добавить вас в сотрудники.")
+    return {"id": uid, "name": (user.get("first_name", "") + " " + user.get("last_name", "")).strip(), "role": role}
+
+def api_user(x_telegram_init_data: str = Header(default="")):
+    return verify_init_data(x_telegram_init_data)
+
+@app.get("/api/me")
+def api_me(user=__import__("fastapi").Depends(api_user)):
+    return user
+
+@app.get("/api/staff")
+def api_staff(user=__import__("fastapi").Depends(api_user)):
+    if user["role"] != "admin": raise HTTPException(403, "Нет доступа")
+    with db() as c:
+        rows = c.execute("SELECT tg_id, full_name FROM users WHERE role='employee' ORDER BY full_name").fetchall()
+    return [{"id": r["tg_id"], "name": r["full_name"]} for r in rows]
+
+class StaffIn(BaseModel):
+    telegram_id: int
+    full_name: str
+
+@app.post("/api/staff")
+def api_add_staff(data: StaffIn, user=__import__("fastapi").Depends(api_user)):
+    if user["role"] != "admin": raise HTTPException(403, "Нет доступа")
+    if data.telegram_id <= 0 or len(data.full_name.strip()) < 3: raise HTTPException(400, "Проверьте ID и ФИО")
+    with db() as c:
+        c.execute("INSERT OR REPLACE INTO users(tg_id,full_name,role) VALUES(?,?,'employee')", (data.telegram_id, data.full_name.strip()))
+    return {"ok": True}
+
+@app.get("/api/tickets")
+def api_tickets(user=__import__("fastapi").Depends(api_user)):
+    with db() as c:
+        if user["role"] == "admin": rows = c.execute("SELECT * FROM tickets ORDER BY id DESC LIMIT 200").fetchall()
+        else: rows = c.execute("SELECT * FROM tickets WHERE created_by=? OR assigned_to=? ORDER BY id DESC LIMIT 200", (user["id"], user["id"])).fetchall()
+    def status(s): return {"new":"Новая", "assigned":"Назначена", "in_progress":"В работе", "completed":"Выполнена"}.get(s, s or "Новая")
+    return [{"id":r["id"],"address":r["address"],"entrance":r["entrance"] or "","flat":r["apartment"] or "","category":r["category"],"description":r["description"],"phone":r["phone"] or "","status":status(r["status"]),"assignee":r["assigned_to"],"date":r["created_at"] or ""} for r in rows]
+
+class TicketIn(BaseModel):
+    address: str
+    entrance: str = ""
+    flat: str = ""
+    category: str
+    description: str
+    phone: str = ""
+
+@app.post("/api/tickets")
+def api_create_ticket(data: TicketIn, user=__import__("fastapi").Depends(api_user)):
+    if not data.address.strip() or not data.description.strip(): raise HTTPException(400, "Заполните адрес и описание")
+    with db() as c:
+        cur = c.execute("INSERT INTO tickets(address,apartment,category,description,created_by,created_at,entrance,phone) VALUES(?,?,?,?,?,?,?,?)", (data.address.strip(), data.flat.strip() or data.entrance.strip() or "Общее", data.category, data.description.strip(), user["id"], datetime.now().isoformat(timespec="seconds"), data.entrance.strip(), data.phone.strip()))
+        tid = cur.lastrowid
+    log_event(tid, user["id"], "Заявка создана через Mini App")
+    for admin_id in ADMIN_IDS:
+        try: asyncio.create_task(bot.send_message(admin_id, f"Новая заявка №{tid}\nАдрес: {data.address}\nКатегория: {data.category}\n{data.description}"))
+        except Exception: pass
+    return {"id": tid, "status": "Новая"}
+
+class AssignIn(BaseModel):
+    telegram_id: int
+
+@app.post("/api/tickets/{ticket_id}/assign")
+def api_assign(ticket_id: int, data: AssignIn, user=__import__("fastapi").Depends(api_user)):
+    if user["role"] != "admin": raise HTTPException(403, "Нет доступа")
+    with db() as c:
+        emp = c.execute("SELECT full_name FROM users WHERE tg_id=? AND role='employee'", (data.telegram_id,)).fetchone()
+        if not emp: raise HTTPException(404, "Сотрудник не найден")
+        cur = c.execute("UPDATE tickets SET assigned_to=?,status='assigned' WHERE id=?", (data.telegram_id, ticket_id))
+        if not cur.rowcount: raise HTTPException(404, "Заявка не найдена")
+    log_event(ticket_id, user["id"], f"Назначен исполнитель {data.telegram_id}")
+    try: asyncio.create_task(bot.send_message(data.telegram_id, f"Вам назначена заявка №{ticket_id}. Нажмите /my в боте для подробностей."))
+    except Exception: pass
+    return {"ok": True, "name": emp["full_name"]}
+
+class StatusIn(BaseModel):
+    status: str
+    signature_name: str = ""
+
+@app.patch("/api/tickets/{ticket_id}/status")
+def api_status(ticket_id: int, data: StatusIn, user=__import__("fastapi").Depends(api_user)):
+    allowed = {"В работе":"in_progress", "Выполнена":"completed"}
+    if data.status not in allowed: raise HTTPException(400, "Недопустимый статус")
+    with db() as c:
+        row = c.execute("SELECT assigned_to FROM tickets WHERE id=?", (ticket_id,)).fetchone()
+        if not row: raise HTTPException(404, "Заявка не найдена")
+        if user["role"] != "admin" and row["assigned_to"] != user["id"]: raise HTTPException(403, "Эта заявка вам не назначена")
+        if data.status == "Выполнена" and len(data.signature_name.strip()) < 5: raise HTTPException(400, "Укажите ФИО для подтверждения")
+        if data.status == "Выполнена": c.execute("UPDATE tickets SET status='completed',completed_at=?,signature_name=?,signature_at=? WHERE id=?", (datetime.now().isoformat(timespec="seconds"), data.signature_name.strip(), datetime.now().isoformat(timespec="seconds"), ticket_id))
+        else: c.execute("UPDATE tickets SET status='in_progress' WHERE id=?", (ticket_id,))
+    log_event(ticket_id, user["id"], f"Статус изменён: {data.status}")
+    return {"ok": True}
+
+@app.get("/api/report")
+def api_report(user=__import__("fastapi").Depends(api_user)):
+    if user["role"] != "admin": raise HTTPException(403, "Нет доступа")
+    with db() as c:
+        total = c.execute("SELECT COUNT(*) n FROM tickets").fetchone()["n"]
+        done = c.execute("SELECT COUNT(*) n FROM tickets WHERE status='completed'").fetchone()["n"]
+        active = c.execute("SELECT COUNT(*) n FROM tickets WHERE status IN ('assigned','in_progress')").fetchone()["n"]
+        new = c.execute("SELECT COUNT(*) n FROM tickets WHERE status='new'").fetchone()["n"]
+    return {"total":total,"new":new,"active":active,"done":done}
+
 async def main():
-    if not TOKEN:
-        raise RuntimeError("Укажите BOT_TOKEN в переменных окружения.")
+    if not TOKEN: raise RuntimeError("Укажите BOT_TOKEN в переменных окружения.")
     init_db()
-    await dp.start_polling(bot)
+    config = uvicorn.Config(app, host="0.0.0.0", port=int(os.getenv("PORT", "8000")), log_level="info")
+    server = uvicorn.Server(config)
+    await asyncio.gather(dp.start_polling(bot), server.serve())
 
 if __name__ == "__main__":
     asyncio.run(main())
